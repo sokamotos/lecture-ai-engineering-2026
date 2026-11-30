@@ -72,6 +72,7 @@ HTTP/2 401
 ```text
 2026-11-30T12:11:58.135000+00:00 2026/11/30/[$LATEST]e87e91849cb547a3ab0d4de92151a6c2 Bedrock response: {"output": {"message": {"content": [{"text": "It looks like you've typed \"aaa.\" How can I assist you today? If you have any questions or need information on a specific topic, feel free to let me know! Whether it's about a particular subject, a problem you're facing, or something else entirely, I'm here to help."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 66, "totalTokens": 68, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 2026-11-30T12:11:58.143000+00:00 2026/11/30/[$LATEST]e87e91849cb547a3ab0d4de92151a6c2 REPORT RequestId: 224e0e1b-041a-40ad-8435-9e62d671a1bf    Duration: 6038.12 ms    Billed Duration: 6410 ms        Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 371.49 ms
+# ここから先はコピペしそびれました...
 ```
 
 - 気づき・疑問：
@@ -82,11 +83,33 @@ AWSでの実装までが滅茶苦茶早かった。
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
+model_id = "us.amazon.nova-micro-v1:0"に変更。
+同時にチャットボットのheaderを<h1>Bedrock LLM チャットボット (nova-micro-v1:0)</h1>に変更。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+terraform plan -out=day7.tfplanで変更箇所の確認。
+Reactをビルドしなおしたので、1 to add, 1 to destroyとなり、index.htmlの内容が変わったので2 to changeとなった。
+- STEP 5 の Lambda のログの確認
+```text
+(aie2026-exercises) @sokamotos ➜ /workspaces/lecture-ai-engineering-2026/simplechat/terraform (lec07) $ aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m \
+  --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+2026-11-30T14:38:18.590000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a Using model: us.amazon.nova-micro-v1:0
+2026-11-30T14:38:22.262000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a Bedrock response: {"output": {"message": {"content": [{"text": "It looks like you might have entered \"aaa\" by accident or didn't provide a clear question. How can I assist you today? If you have any specific questions or need information on a particular topic, just let me know!"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 48, "totalTokens": 50, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T14:38:22.265000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a REPORT RequestId: bb062896-237b-4e2d-a912-c89df6e3bafa    Duration: 5649.32 ms    Billed Duration: 6051 ms        Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 401.62 ms
+2026-11-30T14:38:27.148000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a Using model: us.amazon.nova-micro-v1:0
+2026-11-30T14:38:27.890000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a Bedrock response: {"output": {"message": {"content": [{"text": "To provide you with the current time, I'd need to know your time zone or location. However, without that information, I can't give you an exact time. You can check the current time on your device or through an online world clock. If you provide your time zone, I can offer a more precise answer."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 58, "outputTokens": 68, "totalTokens": 126, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T14:38:27.891000+00:00 2026/11/30/[$LATEST]8edf1a1abd7944ac9b18a4c8b5545b8a REPORT RequestId: 2aa0aa7c-f029-40f8-a0a1-5fee6c7182c7    Duration: 742.48 ms     Billed Duration: 743 ms Memory Size: 128 MB     Max Memory Used: 92 MB
+```
+今回だと、平均して1往復当たり入力が30トークン、出力が58トークンとかなり少ない。
+amazon nova microは1M input tokensでUSD 0.035, 1M output tokensでUSD 0.14なので、
+仮に1日100往復を100日間使っても入力でUSD 0.035*0.3=0.0105、出力でUSD 0.14*0.58=0.0812となる。
+もともとnova microは安いが、少し見積もりが甘いかもしれない。
 - AI ツールを使った箇所と、自分で確かめた範囲：
+AIツールは今回は使っていない。変更箇所を全て自身で確かめた。
 - 気づき・疑問：
+terraformのログの見方が少しわかった気がするが、
+terraformとgitの違いが分かりにくいと感じた。
 
 ### 実装 の記録
 
